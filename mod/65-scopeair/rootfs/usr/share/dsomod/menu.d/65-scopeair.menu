@@ -1,0 +1,23 @@
+item
+menu = system
+type = button
+text = ScopeAir View
+exec = /usr/bin/scopeair-menu view
+
+item
+menu = system
+type = button
+text = ScopeAir Control
+exec = /usr/bin/scopeair-menu control
+
+item
+menu = system
+type = button
+text = Air + Output
+exec = /usr/bin/scopeair-menu source
+
+item
+menu = system
+type = button
+text = ScopeAir Stop
+exec = /usr/bin/scopeair-menu stop

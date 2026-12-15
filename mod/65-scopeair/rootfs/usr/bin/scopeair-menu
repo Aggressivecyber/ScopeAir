@@ -1,0 +1,62 @@
+#!/bin/sh
+# Called synchronously by the dsomod menu. Never wait for SCPI on this UI thread.
+PATH=/usr/bin:/bin
+export PATH
+umask 077
+lock=/tmp/scopeair.active
+slot=/mnt/udisk/SCOPEAIR.BIN
+case "$1" in
+  stop)
+    # Applies even before the first connection and across re-plugs this boot.
+    touch /tmp/scopeair.manual || { rm -f "$lock/run"; echo 'ScopeAir: auto inhibit failed'; exit 1; }
+    if [ -d "$lock" ]; then
+      rm -f "$lock/run" && echo 'ScopeAir: stopping, auto off until reboot' || echo 'ScopeAir: stop failed'
+    else
+      echo 'ScopeAir: auto off until reboot'
+    fi
+    exit 0 ;;
+  view) mode=--view ;;
+  control) mode=--native ;;
+  source) mode=--source ;;
+  *) echo 'ScopeAir: unknown mode'; exit 1 ;;
+esac
+# The integrator supplies the normal-boot marker after checking the app.
+[ -f /tmp/scopeair.bind/active ] || { echo 'ScopeAir: no verified app'; exit 1; }
+for blocked in /tmp/dsomod-safeboot /tmp/dsomod-nomods /tmp/dsomod-safe-mode /tmp/dsomod-pkg.lock /tmp/dsomod_restore.ready /tmp/kill_my_daemons /dso/var/run; do
+  [ ! -e "$blocked" ] || { echo 'ScopeAir: unavailable during recovery'; exit 1; }
+done
+[ -x /usr/bin/scopeair ] && [ -x /usr/bin/dsomod ] || { echo 'ScopeAir: component missing'; exit 1; }
+[ -c /dev/fb0 ] || { echo 'ScopeAir: no display'; exit 1; }
+[ -f "$slot" ] && [ -f /mnt/udisk/AIRCTRL.BIN ] || { echo 'Connect ScopeAir USB and wait for mount'; exit 1; }
+if ! mkdir "$lock" 2>/dev/null; then
+  echo 'ScopeAir busy: press ScopeAir Stop first'
+  exit 1
+fi
+if ! touch /tmp/scopeair.manual "$lock/run"; then rmdir "$lock"; echo 'ScopeAir: no room'; exit 1; fi
+(
+  # Do not inherit the menu's output pipe. Let phoenix release its event lock.
+  rc=0
+  sleep 1
+  if [ -f "$lock/run" ]; then
+    /usr/bin/scopeair "$mode" "$slot" --notice
+    rc=$?
+  fi
+  rm -f "$lock/run"
+  rmdir "$lock"
+  case "$rc" in
+    0) exit 0 ;;
+    2|3|4|6) reason='display not supported' ;;
+    5|7) reason='check USB drive' ;;
+    12) reason='control unavailable, try View' ;;
+    13) reason='control read failed' ;;
+    14) reason='command unconfirmed, check scope' ;;
+    *) reason='stopped, check connection' ;;
+  esac
+  /usr/bin/dsomod toast "ScopeAir: $reason"
+) </dev/null >/dev/null 2>&1 &
+case "$mode" in
+  --view) echo 'ScopeAir starting: view only' ;;
+  --native) echo 'ScopeAir starting: remote control allowed' ;;
+  --source) echo 'ScopeAir: control and generator writes allowed' ;;
+esac
+exit 0

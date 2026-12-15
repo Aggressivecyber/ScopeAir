@@ -1,0 +1,17 @@
+# Third-party notices
+
+ScopeAir contributors release their original source code under the GNU General Public License, version 2 or, at your option, any later version (`GPL-2.0-or-later`). See [LICENSE](LICENSE). The software comes without warranty. The following material and external dependencies retain their respective notices and terms.
+
+## dsomod
+
+- Source project: [smhgzll/hantek_dso2000_custom_firmware, v0.11.0](https://github.com/smhgzll/hantek_dso2000_custom_firmware/tree/v0.11.0#license). The project identifies its own dsomod code and scripts as GPL-2.0-or-later. The upstream [license text](https://github.com/smhgzll/hantek_dso2000_custom_firmware/blob/v0.11.0/LICENSE) is preserved here.
+- [docs/scpi_cmds.txt](docs/scpi_cmds.txt) preserves the [upstream command vocabulary](https://github.com/smhgzll/hantek_dso2000_custom_firmware/blob/v0.11.0/workspace/custom_fw/src/dsomod/scpi_cmds.txt) byte for byte. Upstream Git blob `41e2b0f58159cdeb58bf199c3fccc54ea2a0e1c6`. Source SHA-256 `bd7f163b4f28d0a5a52cc3d34d66f42e1498f5f6ab8875d8ded082a8fda67af4`.
+- On 2026-12-15 ScopeAir contributors filtered that input and added access and batching flags to produce [src/verbs.inc](src/verbs.inc). Of 519 names, 19 are excluded and three are handled outside the regular table. The 497 generated entries include 20 restricted writes and two standalone waveform queries. Reproduce the table with `python -B tools/catalog.py` or compare it without writing with `--check`. Four ScopeAir extensions are defined separately in [src/io.h](src/io.h).
+- The ARM program interoperates with the upstream [SCPI interface](https://github.com/smhgzll/hantek_dso2000_custom_firmware/blob/v0.11.0/workspace/custom_fw/src/dsomod/scpi.c) and [Quick Fetch record format](https://github.com/smhgzll/hantek_dso2000_custom_firmware/blob/v0.11.0/docs/QUICK_FETCH.md). Obtain your own compatible environment. This repository includes no dsomod or vendor executable, updater, kernel image, FPGA image, flash backup or calibration data.
+
+## Tools and externally supplied components
+
+- [PlatformIO Espressif32](https://github.com/platformio/platform-espressif32/tree/v6.12.0) resolves the [Arduino-ESP32 framework](https://github.com/espressif/arduino-esp32/tree/2.0.17) and the associated [ESP-IDF](https://github.com/espressif/esp-idf/tree/v4.4.7) components. Individual libraries, bundled SDKs and binary components have their own terms. Check the exact components and corresponding source obligations before distributing any compiled firmware.
+- The ARM builder calls GNU Arm Embedded GCC. Optional tests depend on [Unicorn](https://github.com/unicorn-engine/unicorn/tree/2.1.4), [pyelftools](https://github.com/eliben/pyelftools/tree/v0.33), Playwright and a supported browser. Serial provisioning requires pySerial and Tk. Optional font preparation uses fontTools and Brotli. These external tools are not vendored.
+- The ScopeAir wordmark is an inline project-specific SVG. [MiSans](https://hyperos.mi.com/font/zh/) is supplied by Xiaomi under its own license. The default stylesheet names a locally installed typeface. No font program or Xiaomi license PDF is distributed with this repository. See [optional local builds](docs/CONSOLE.md).
+- Product and brand names identify compatible equipment. This project is independent of Hantek, Espressif and Xiaomi. The public screenshots show synthetic data from [the browser test](tests/ui_browser.py).
